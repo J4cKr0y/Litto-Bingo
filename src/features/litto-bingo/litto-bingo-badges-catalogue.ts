@@ -30,6 +30,9 @@ function construireBadgesPermanents(genresDisponibles: string[]): DefinitionBadg
   ];
 }
 
+const HALLOWEEN: FenetreSaison = { type: 'saison', debut: { mois: 10, jour: 24 }, fin: { mois: 10, jour: 31 } };
+const DECEMBRE: FenetreSaison = { type: 'saison', debut: { mois: 12, jour: 1 }, fin: { mois: 12, jour: 31 } };
+
 function construireBadgesSaisonniers(): DefinitionBadge[] {
   return [
     { id: 'bourgeon', type: 'quantitatif', champ: 'bingosCompletes', seuil: 1, fenetre: PRINTEMPS },
@@ -45,8 +48,17 @@ function construireBadgesSaisonniers(): DefinitionBadge[] {
     { id: 'marathon-estival', type: 'quantitatif', champ: 'bingosCompletes', seuil: 2, fenetre: ETE },
     { id: 'feuilles-et-chapitres', type: 'quantitatif', champ: 'bingosCompletes', seuil: 1, fenetre: AUTOMNE },
     { id: 'explorateur-brumeux', type: 'quantitatif', champ: 'genresDistincts', seuil: 3, fenetre: AUTOMNE },
+    {
+      id: 'automne-frissonnant',
+      type: 'quantitatif',
+      champ: 'lectures',
+      genre: 'horreur',
+      seuil: 1,
+      fenetre: HALLOWEEN,
+    },
     { id: 'au-coin-du-feu', type: 'quantitatif', champ: 'bingosCompletes', seuil: 1, fenetre: HIVER },
     { id: 'flocon-d-or', type: 'exploit', critere: 'casesRenouveleesMax', seuil: 0, fenetre: HIVER },
+    { id: 'calendrier-de-l-avent', type: 'quantitatif', champ: 'lectures', seuil: 24, fenetre: DECEMBRE },
   ];
 }
 

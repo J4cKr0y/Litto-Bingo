@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { archiverBingo, calculerStatistiques } from './litto-bingo-archive';
-import { genererGrille, cocherCase, enregistrerPagesLivre, type Consigne } from './litto-bingo';
+import { genererGrille, cocherCase, enregistrerPagesLivre, type Consigne, type Grille } from './litto-bingo';
+import { creerArchive } from './litto-bingo-test-utils';
 
 function creerConsignes(prefixe: string, genre: string, count = 25): Consigne[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -268,5 +269,115 @@ describe('calculerStatistiques', () => {
     expect(stats.totalPagesLues).toBe(900); // 400 + 500
     expect(stats.totalCasesRenouvelees).toBe(3); // 1 + 2
   });
+});
+
+describe('archiverBingo : lectures datées', () => {
+  const DEBUT = new Date('2026-01-01T00:00:00Z');
+  const FIN = new Date('2026-01-03T00:00:00Z');
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function cocherLe(grille: Grille, date: string, position: number, livre: string) {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(date));
+    cocherCase(grille, position, livre);
+  }
   
+  it('retourne une liste de lectures vide pour une grille sans aucune lecture', () => {
+    const grille = genererGrille(creerConsignes('c', 'roman'))!;
+
+    const archive = archiverBingo(grille, 'abandonne', DEBUT, FIN);
+
+    expect(archive.lectures).toEqual([]);
+  });
+  it('conserve une lecture avec son titre, sa date et le genre de la case', () => {
+    const grille = genererGrille(creerConsignes('c', 'roman'))!;
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-10T09:00:00.000Z'));
+    cocherCase(grille, 0, 'Dune');
+
+    const archive = archiverBingo(grille, 'abandonne', DEBUT, FIN);
+
+    expect(archive.lectures).toEqual([
+      { livre: 'Dune', date: '2026-03-10T09:00:00.000Z', genre: 'roman' },
+    ]);
+  });
+  it('conserve le genre propre à la consigne de chaque case', () => {
+    const grille = genererGrille([
+      ...creerConsignes('r', 'roman', 13),
+      ...creerConsignes('p', 'policier', 12),
+    ])!;
+    const positionRoman = grille.cases.findIndex((c) => c.consigne.genre === 'roman');
+    const positionPolicier = grille.cases.findIndex((c) => c.consigne.genre === 'policier');
+    cocherLe(grille, '2026-03-10T09:00:00.000Z', positionRoman, 'Dune');
+    cocherLe(grille, '2026-03-11T09:00:00.000Z', positionPolicier, 'Le Nom de la Rose');
+
+    const archive = archiverBingo(grille, 'abandonne', DEBUT, FIN);
+
+    expect(archive.lectures).toHaveLength(2);
+    expect(archive.lectures).toEqual(
+      expect.arrayContaining([
+        { livre: 'Dune', date: '2026-03-10T09:00:00.000Z', genre: 'roman' },
+        { livre: 'Le Nom de la Rose', date: '2026-03-11T09:00:00.000Z', genre: 'policier' },
+      ])
+    );
+  });
+
+  it("conserve chaque relecture d'une même case, même avec le même titre", () => {
+    const grille = genererGrille(creerConsignes('c', 'roman'))!;
+    cocherLe(grille, '2026-03-10T09:00:00.000Z', 0, 'Dune');
+    cocherLe(grille, '2026-04-02T18:30:00.000Z', 0, 'Dune');
+
+    const archive = archiverBingo(grille, 'abandonne', DEBUT, FIN);
+
+    expect(archive.lectures?.map((lecture) => lecture.date)).toEqual([
+      '2026-03-10T09:00:00.000Z',
+      '2026-04-02T18:30:00.000Z',
+    ]);
+    expect(archive.livresLus).toEqual(['Dune']);
+  });
+
+  it("range les lectures de la plus ancienne à la plus récente, quelle que soit la position des cases", () => {
+    const grille = genererGrille(creerConsignes('c', 'roman'))!;
+    cocherLe(grille, '2026-03-10T09:00:00.000Z', 5, 'Livre 5');
+    cocherLe(grille, '2026-03-11T09:00:00.000Z', 1, 'Livre 1');
+    cocherLe(grille, '2026-03-09T09:00:00.000Z', 0, 'Livre 0');
+
+    const archive = archiverBingo(grille, 'abandonne', DEBUT, FIN);
+
+    expect(archive.lectures?.map((lecture) => lecture.livre)).toEqual([
+      'Livre 0',
+      'Livre 5',
+      'Livre 1',
+    ]);
+  });
+});
+
+describe('calculerStatistiques : genre le plus rapide et le plus lent', () => {
+  const JOUR = 24 * 60 * 60 * 1000;
+  const bingo = (genres: string[], jours: number) =>
+    creerArchive({ genres, dureeMs: jours * JOUR });
+
+  it("fait la moyenne des durées d'un genre sur plusieurs bingos, et non leur produit", () => {
+    const stats = calculerStatistiques([bingo(['roman'], 1), bingo(['roman'], 3), bingo(['policier'], 3)]);
+
+    expect(stats.genreLePlusRapide).toBe('roman');
+    expect(stats.genreLePlusLent).toBe('policier');
+  });
+
+  it("identifie les deux genres extrêmes même quand le plus rapide n'est pas le premier et le plus lent n'est pas le dernier", () => {
+    const stats = calculerStatistiques([bingo(['policier'], 3), bingo(['roman'], 1), bingo(['manga'], 2)]);
+
+    expect(stats.genreLePlusRapide).toBe('roman');
+    expect(stats.genreLePlusLent).toBe('policier');
+  });
+
+  it('garde le premier genre rencontré quand deux genres ont exactement la même moyenne', () => {
+    const stats = calculerStatistiques([bingo(['roman'], 2), bingo(['policier'], 2)]);
+
+    expect(stats.genreLePlusRapide).toBe('roman');
+    expect(stats.genreLePlusLent).toBe('roman');
+  });
 });

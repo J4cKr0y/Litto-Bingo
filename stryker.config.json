@@ -12,7 +12,9 @@
     "src/features/litto-bingo/litto-bingo-badges-affichage.ts",
     "src/features/litto-bingo/litto-bingo-badges-service.ts",
     "src/features/litto-bingo/litto-bingo-badges-service.ts",
-    "src/features/litto-bingo/litto-bingo-livres.ts"
+    "src/features/litto-bingo/litto-bingo-livres.ts",
+    "src/features/litto-bingo/litto-bingo-livres.ts",
+    "src/features/litto-bingo/litto-bingo-archive.ts"
   ],
   "coverageAnalysis": "perTest",
   "reporters": ["clear-text", "html"],

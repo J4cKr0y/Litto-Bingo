@@ -238,6 +238,27 @@
   { "id": "cosy-mystery-02", "texte": "Un cosy mystery avec un animal amateur d'enquêtes ou témoin clé", "genre": "cosy-mystery" },
   { "id": "cosy-mystery-03", "texte": "Un cosy mystery mettant en scène un détective amateur du quotidien (bibliothécaire, jardinier...)", "genre": "cosy-mystery" },
   { "id": "cosy-mystery-04", "texte": "Un cosy mystery se déroulant dans un petit village pittoresque de campagne", "genre": "cosy-mystery" },
-  { "id": "cosy-mystery-05", "texte": "Un cosy mystery douillet avec une ambiance réconfortante et sans violence graphique", "genre": "cosy-mystery" }
-]
+  { "id": "cosy-mystery-05", "texte": "Un cosy mystery douillet avec une ambiance réconfortante et sans violence graphique", "genre": "cosy-mystery" },
+  
+  { "id": "thriller-01", "texte": "Un thriller psychologique avec un narrateur peu fiable", "genre": "thriller" },
+  { "id": "thriller-02", "texte": "Un thriller où le compte à rebours est lancé dès le début", "genre": "thriller" },
+  { "id": "thriller-03", "texte": "Un thriller domestique au cœur d'un couple ou d'une famille", "genre": "thriller" },
+  { "id": "thriller-04", "texte": "Un thriller avec un retournement final inattendu", "genre": "thriller" },
+  { "id": "thriller-05", "texte": "Un thriller paranoïaque ou de complot", "genre": "thriller" },
+  { "id": "thriller-06", "texte": "Un thriller se déroulant dans un espace isolé ou clos", "genre": "thriller" },
+  { "id": "thriller-07", "texte": "Un thriller d'espionnage ou géopolitique", "genre": "thriller" },
+  { "id": "thriller-08", "texte": "Un thriller avec une personne en cavale ou traquée", "genre": "thriller" },
+  { "id": "thriller-09", "texte": "Un thriller médical, technologique ou scientifique", "genre": "thriller" },
+  { "id": "thriller-10", "texte": "Un thriller lu d'une traite ou en quelques jours", "genre": "thriller" },
 
+  { "id": "horreur-01", "texte": "Un livre d'horreur avec une maison ou un lieu hanté", "genre": "horreur" },
+  { "id": "horreur-02", "texte": "Un livre d'horreur folklorique ou païenne", "genre": "horreur" },
+  { "id": "horreur-03", "texte": "Un livre d'horreur cosmique ou lovecraftienne", "genre": "horreur" },
+  { "id": "horreur-04", "texte": "Un livre d'horreur avec un monstre ou une créature", "genre": "horreur" },
+  { "id": "horreur-05", "texte": "Un livre d'horreur corporelle (body horror)", "genre": "horreur" },
+  { "id": "horreur-06", "texte": "Un livre d'horreur se déroulant dans une forêt, une île ou un endroit reculé", "genre": "horreur" },
+  { "id": "horreur-07", "texte": "Un livre d'horreur avec une secte ou un rituel", "genre": "horreur" },
+  { "id": "horreur-08", "texte": "Un livre d'horreur gothique", "genre": "horreur" },
+  { "id": "horreur-09", "texte": "Un livre d'horreur slasher ou survival", "genre": "horreur" },
+  { "id": "horreur-10", "texte": "Un livre d'horreur d'un auteur ou d'une autrice classique du genre", "genre": "horreur" }
+]

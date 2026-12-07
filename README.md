@@ -52,9 +52,9 @@ Troisième incrément, une fois les statistiques disponibles pour calibrer des s
 
 **Lean Startup** : sur 4 MVP évalués, « Badges Complets » (quantitatifs + exploits + notification) et « Badge à Montrer » (export en image) ont été traités ensemble en un cycle. La « Galerie de Progression » a été réduite à l'essentiel (l'avancement « X sur Y »).
 
-**Extension saisonnière** (demande utilisateur en cours de cycle) : 8 badges de saison sur quatre fenêtres fixes (printemps 20 mars–20 juin, été 21 juin–22 sept., automne 23 sept.–20 déc., hiver 21 déc.–19 mars ; hémisphère nord, bornes en UTC), plus un badge « Pionnier » par année civile. Une saison revient chaque année mais chaque badge de saison reste unique ; deux occurrences d'une même saison ne se cumulent jamais. Deux badges demandés (Calendrier de l'Avent, Automne Frissonnant) sont reportés : ils exigent de connaître la date et le genre de *chaque* lecture, que l'archive ne conserve pas.
+**Extension saisonnière** (demande utilisateur en cours de cycle) : 10 badges de saison sur quatre fenêtres fixes (printemps 20 mars–20 juin, été 21 juin–22 sept., automne 23 sept.–20 déc., hiver 21 déc.–19 mars ; hémisphère nord, bornes en UTC) et deux fenêtres événementielles (Halloween, 24–31 octobre ; décembre), plus un badge « Pionnier » par année civile. Une saison revient chaque année mais chaque badge de saison reste unique ; deux occurrences d'une même saison ne se cumulent jamais. Deux badges exigeaient de connaître la date et le genre de *chaque* lecture : l'archive a donc été enrichie (voir plus bas), puis « Automne frissonnant » (une lecture du genre horreur du 24 au 31 octobre) et « Calendrier de l'Avent » (24 lectures datées de décembre, relectures comprises) ont été livrés.
 
-**Mini-cycle « Liste des livres lus »** (BDD allégé + TDD) : on l'ouvre en cliquant sur la carte « Livres distincts lus » des statistiques. Deux tris (alphabétique, par bingo). Les titres qui ne diffèrent que par la casse, les accents ou les espaces sont **signalés comme proches sans être fusionnés** : la statistique reste inchangée. Née d'un doute sur le comptage des livres, levé grâce à cette liste (des titres répétés pendant les tests).
+**Mini-cycle « Liste des livres lus »** (BDD allégé + TDD) : on l'ouvre en cliquant sur la carte « Livres distincts lus » des statistiques. Trois tris (alphabétique, par date de lecture, par bingo). Les titres qui ne diffèrent que par la casse, les accents ou les espaces sont **signalés comme proches sans être fusionnés** : la statistique reste inchangée. Née d'un doute sur le comptage des livres, levé grâce à cette liste (des titres répétés pendant les tests).
 
 ---
 
@@ -98,14 +98,14 @@ Troisième incrément, une fois les statistiques disponibles pour calibrer des s
 2. **Lean Startup** — 4 MVP évalués ; séquence « Badges Complets » + « Badge à Montrer » retenue
 3. **Event Storming** — 1 Bounded Context (Succès de Lecture), 1 Aggregate (`ProgressionBadges`) qui consomme `BingoArchivé` ; delta pour les fenêtres temporelles
 4. **TDD Analyzer** — 19 tests planifiés, puis 34 pour l'extension saisonnière
-5. **TDD Implementer** — déblocage, fenêtres et occurrences de saison, avancement, affichage, service de déblocage, catalogue, composition de l'image et orchestrateur d'export, normalisation et liste des livres. **Score de mutation global : 98,3 %** (578 mutants tués, 10 survivants documentés et acceptés)
+5. **TDD Implementer** — déblocage, fenêtres et occurrences de saison, avancement, affichage, service de déblocage, catalogue, composition de l'image et orchestrateur d'export, normalisation et liste des livres. **Score de mutation global : 98,3 %** (753 mutants tués, 13 survivants documentés et acceptés ; le domaine des badges est à 100 %)
 6. **Frontend UI** — BadgeVisuel, CarteBadge, ListeBadges, PageBadges, NotificationBadge, ZoneNotificationsBadges, ListeLivresLus, ModaleLivresLus
 7. **Persistance** — repository `localStorage` asynchrone, à lecture tolérante
 8. **Câblage et traduction** — branchement dans `PageBingo`, plus de 70 nouveaux textes traduits en anglais
 
 ### Fonctionnalités livrées
 - Écran de configuration à la création : taille de grille (3x3/4x4/5x5), filtre **multi-genre** (cases à cocher, ou "tous genres"), date de fin optionnelle via un calendrier natif
-- Génération à partir d'un catalogue de consignes couvrant 15 genres (roman, romance, policier, manga, science-fiction, fantastique, fantasy, BD, comics, roman graphique, romantasy, dark romance, dark fantasy, roman noir, cosy mystery)
+- Génération à partir d'un catalogue de consignes couvrant 17 genres (roman, romance, policier, manga, science-fiction, fantastique, fantasy, BD, comics, roman graphique, romantasy, dark romance, dark fantasy, roman noir, cosy mystery, thriller, horreur)
 - Filtrage multi-genre, avec gestion du cas "pas assez de consignes disponibles"
 - Cases à cocher avec saisie obligatoire du livre associé
 - **Historique de relectures par case** : une case déjà validée peut être revalidée (jusqu'à 25 fois), avec un historique consultable des titres précédents ; possibilité de corriger la dernière entrée sans consommer une relecture, ou de décocher entièrement (efface l'historique)
@@ -126,11 +126,12 @@ Troisième incrément, une fois les statistiques disponibles pour calibrer des s
 - Archivage en **snapshot allégé** (pas la grille complète) pour limiter la croissance du stockage local dans le temps
 - Dates de fin de bingo ancrées sur **UTC** (plutôt que le fuseau du navigateur), pour une cohérence future si un bingo est un jour partagé entre personnes de fuseaux différents (mode groupe)
 
-- **Badges** : 20 badges (12 permanents : paliers de bingos, de livres, de genres et de pages, plus deux exploits « Éclair » et « Sans filet » ; 8 badges de saison) et un badge **Pionnier** par année civile. Un bingo abandonné ne débloque rien, et un badge n'est jamais redébloqué.
+- **Badges** : 22 badges (12 permanents : paliers de bingos, de livres, de genres et de pages, plus deux exploits « Éclair » et « Sans filet » ; 10 badges de saison) et un badge **Pionnier** par année civile. Un bingo abandonné ne débloque rien, et un badge n'est jamais redébloqué.
 - **Notifications de déblocage** : une par badge, empilées, sans disparition automatique ; « Tout fermer », touche Échap, annonce vocale pour les lecteurs d'écran. Un badge est marqué « notifié » dès son affichage.
 - **Page des badges** : trois sections (permanents, de saison, Pionnier), avancement « X sur Y » pour les badges quantitatifs verrouillés. Pour un badge de saison ou d'année, l'avancement ne reflète que l'occurrence en cours (0 hors saison). Un Pionnier d'une année révolue non obtenu n'est plus affiché.
 - **Export d'un badge en image** (PNG 1 080 × 1 080 : sceau, nom, condition, mention) : partage natif sur appareil tactile, téléchargement sur ordinateur ; en cas d'échec, un message le signale et le badge reste intact.
-- **Liste des livres lus** (modale ouverte depuis les statistiques) : tri alphabétique ou par bingo, nombre de bingos par titre, titres proches signalés.
+- **Liste des livres lus** (modale ouverte depuis les statistiques) : tri alphabétique, par date de lecture (première lecture connue, les titres sans date en premier) ou par bingo ; nombre de bingos par titre ; titres proches signalés.
+- **Archive enrichie** : chaque bingo archivé conserve désormais, pour chaque lecture (relectures comprises), son titre, sa date (UTC) et le genre de la case, rangés du plus ancien au plus récent. Facultatif : les archives créées auparavant n'en ont pas, et rien n'est reconstitué.
 - **Bingo complété figé** : une fois complété et archivé, il n'est plus modifiable et ne peut plus être archivé une seconde fois.
 
 ### Modules du code
@@ -140,12 +141,12 @@ src/features/litto-bingo/
 │                                      remplacerConsigne, enregistrerPagesLivre, etc.)
 ├── litto-bingo.dto.ts / .mapper.ts → format de sérialisation et conversion domaine ↔ stockage
 ├── litto-bingo.repository.ts       → Port + Adapter localStorage du bingo actif
-├── litto-bingo-archive.ts          → archive immuable et statistiques (archiverBingo,
-│                                      calculerStatistiques)
+├── litto-bingo-archive.ts          → archive immuable (avec ses lectures datées) et
+│                                      statistiques (archiverBingo, calculerStatistiques)
 ├── litto-bingo-archive.repository.ts → Port + Adapter localStorage des archives
 ├── litto-bingo-badges.ts           → domaine pur des badges : déblocage, fenêtres et
 │                                      occurrences de saison, avancement, famille
-├── litto-bingo-badges-catalogue.ts → catalogue (20 badges + Pionnier) et date d'activation
+├── litto-bingo-badges-catalogue.ts → catalogue (22 badges + Pionnier) et date d'activation
 ├── litto-bingo-badges-presentation.ts → noms, conditions, pictogrammes (textes Lingui)
 ├── litto-bingo-badges-affichage.ts → assemble ce que la page des badges affiche
 ├── litto-bingo-badges-service.ts   → service de déblocage (archives → progression)
@@ -156,7 +157,7 @@ src/features/litto-bingo/
 │                                      partage, téléchargement (contrôle visuel manuel)
 ├── litto-bingo-texte.ts            → découpage en lignes et échappement XML
 ├── litto-bingo-livres.ts           → normalisation des titres, liste des livres lus,
-│                                      regroupement par bingo
+│                                      liste par date de lecture, regroupement par bingo
 ├── litto-bingo-test-utils.ts       → fabrique d'archives pour les tests
 ├── *.test.ts                       → un fichier de tests par module ci-dessus
 ├── consignes-catalogue.ts          → catalogue par langue + genres + traduction par id
@@ -197,7 +198,10 @@ stryker.config.json                 → configuration du contrôle de mutation
 - **Export d'image** : l'orchestrateur reçoit ses dépendances (rendu du sceau, conversion, partage, téléchargement), ce qui rend testable toute la logique de décision : l'annulation du partage n'est pas une erreur, un partage qui échoue replie sur le téléchargement, toute autre défaillance devient une erreur unique. Les couleurs du sceau sont des attributs SVG littéraux, pas des variables CSS, car l'image est dessinée hors de la page. Le partage natif est réservé aux appareils tactiles : sur ordinateur, Windows proposait sinon sa fenêtre de partage.
 - **Bug trouvé en test réel** : après complétion, la grille restait cliquable et chaque modification ré-archivait le bingo (et « Commencer un nouveau bingo » l'archivait une seconde fois comme abandonné). Un bingo en double comptait deux fois pour les badges et faussait « Livres distincts lus ». Corrigé par une grille figée une fois complétée, et un garde « déjà archivé ».
 - **Comparaison des titres** : « Dune », « dune » et « Dune » (espace final) sont comptés comme trois livres par les statistiques et les badges. La liste des livres les **signale** comme proches (clé de comparaison sans casse, accents, espaces superflus ni apostrophes typographiques) sans les fusionner. Fusionner reste une décision à prendre.
-- **Mutants survivants acceptés (10)** : les deux couleurs de texte de l'image exportée (choix de design), le message de l'erreur d'export (journaux seulement), et 7 mutants équivalents du repository (des gardes qui se recouvrent, chacune invisible isolément).
+- **Mutants survivants acceptés (13)** : les deux couleurs de texte de l'image exportée (choix de design), le message de l'erreur d'export (journaux seulement), 7 mutants équivalents du repository des badges (des gardes qui se recouvrent, chacune invisible isolément), et 3 équivalents ailleurs : l'addition de `null` aux pages (`0 + null` vaut 0), la valeur de repli `?? []` des lectures, et `<` contre `<=` entre deux lectures du même instant (même chaîne ISO).
+- **Archives enrichies** : les lectures sont rangées par `archiverBingo` lui-même (instants comparés, tri stable). Le dépôt `localStorage` enregistre l'archive telle quelle : aucun changement n'a été nécessaire, et une archive ancienne se relit sans champ inventé (vérifié par test). Chaque lecture pèse environ 90 octets.
+- **Badges fondés sur les lectures** : un critère `lectures` (avec un genre facultatif et une fenêtre facultative) compte les lectures datées des bingos **complétés** archivés depuis l'activation, sur la **date de chaque lecture** et non sur celle de l'archivage : une lecture de décembre dans un bingo archivé en janvier compte pour décembre. Les occurrences d'une saison ne se cumulent jamais, et l'avancement affiché passe par la même fonction de comptage que le déblocage. Une relecture compte comme une lecture. Comme « Garder des cases » n'existe que sur un bingo en cours, et qu'un bingo complété est figé, chaque lecture ne figure qu'une fois parmi les bingos complétés.
+- **Qualité révélée par Stryker, trois enseignements** : un comparateur de tri renvoyant `1` à égalité est incohérent (V8 le tolère par hasard, donc aucun test ne peut le détecter) ; un tri stable sur une liste déjà triée rend un départage explicite inutile ; des tests qui placent toujours la plus ancienne valeur en dernier laissent passer un code qui garde « la dernière rencontrée ».
 - **Limites connues** : les nombres des descriptions de badges (« 10 bingos », dates de saison) sont écrits en dur dans `litto-bingo-badges-presentation.ts` et doublonnent le catalogue, sans test automatique. Les saisons suivent l'hémisphère nord. Les composants React ne sont validés que manuellement (WAVE, vérifications visuelles), `PageBingo` compris. `DATE_ACTIVATION_BADGES` est provisoire (2026-10-24, phase de test).
 
 ---
@@ -212,12 +216,13 @@ Douze demandes ont été recueillies après un premier retour d'usage réel. Neu
 4. **Détection automatique de la saison réelle** pour le décor — le décor automnal est fixe pour l'instant ; prévu pour devenir une fonction `obtenirDecorSaison(date)` qui choisit le bon SVG selon la date.
 
 ### Suite du cycle MVP3 (Badges)
-1. **Badges de seconde vague** : Calendrier de l'Avent (24 cases en décembre) et Automne Frissonnant (un livre d'horreur à Halloween). Ils exigent d'enrichir l'archive d'une liste `{ date, genre }` par lecture, enrichissement qui offrirait aussi un ordre chronologique réel à la liste des livres. Le genre « horreur » n'existe pas dans le catalogue : choisir le plus proche.
-2. **Décor saisonnier automatique** (flocons, arcs-en-ciel, tournesols) en réutilisant les fenêtres de saison des badges, pour n'avoir qu'**une seule définition** des saisons.
-3. **Normalisation des titres** pour le comptage des livres distincts (aujourd'hui seulement signalée).
-4. **Alerte de saturation du stockage**, et **export / suppression de l'historique**.
-5. **Harmonisation du tu et du vous** dans les textes français (la source mélange les deux, l'anglais n'est pas concerné).
-6. **Seuils des badges** à recalibrer sur de vrais usages.
+1. **Libellés de genres traduits** : les noms de genres s'affichent bruts (« Horreur », « Dark-romance »), y compris en anglais. Un petit fichier de libellés par langue réglerait cela pour tous les genres.
+2. **Plus de consignes** pour `horreur` et `thriller` (10 chacun, alors que le standard visé est de 30 par genre).
+3. **Décor saisonnier automatique** (flocons, arcs-en-ciel, tournesols) en réutilisant les fenêtres de saison des badges, pour n'avoir qu'**une seule définition** des saisons.
+4. **Normalisation des titres** pour le comptage des livres distincts (aujourd'hui seulement signalée).
+5. **Alerte de saturation du stockage**, et **export / suppression de l'historique**.
+6. **Harmonisation du tu et du vous** dans les textes français (la source mélange les deux, l'anglais n'est pas concerné).
+7. **Seuils des badges** à recalibrer sur de vrais usages.
 
 ### Séquence produit plus large (actée lors du Lean Startup)
 1. **Enrichir encore le catalogue de consignes** par genre pour réduire les répétitions perçues sur plusieurs bingos successifs.

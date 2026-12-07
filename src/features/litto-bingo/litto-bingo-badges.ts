@@ -36,9 +36,16 @@ export interface DefinitionBadgeQuantitatifParGenre extends DefinitionBadgeQuant
   genres: string[];
 }
 
+export interface DefinitionBadgeParLectures extends DefinitionBadgeQuantitatifBase {
+  champ: 'lectures';
+  /** Si fourni, seules comptent les lectures de ce genre. */
+  genre?: string;
+}
+
 export type DefinitionBadgeQuantitatif =
   | DefinitionBadgeQuantitatifSimple
-  | DefinitionBadgeQuantitatifParGenre;
+  | DefinitionBadgeQuantitatifParGenre
+  | DefinitionBadgeParLectures;
 
 export interface DefinitionBadgeExploit {
   id: string;
@@ -72,7 +79,7 @@ function compterDistincts(valeurs: string[]): number {
 
 function calculerProgression(
   archives: BingoArchive[],
-  badge: DefinitionBadgeQuantitatif
+  badge: Exclude<DefinitionBadgeQuantitatif, DefinitionBadgeParLectures>
 ): number {
   switch (badge.champ) {
     case 'livresDistincts':
@@ -153,11 +160,49 @@ function grouperParOccurrence(
   return [...groupes.values()];
 }
 
-function estBadgeAtteint(badge: DefinitionBadge, archives: BingoArchive[]): boolean {
-  const archivesPertinentes = archivesDansFenetre(archives, badge);
-  if (badge.type === 'exploit') {
-    return archivesPertinentes.some((a) => archiveSatisfaitExploit(a, badge));
+/** Les lectures qui comptent pour un badge de lectures : du bon genre, datées dans la fenêtre. */
+function lecturesRetenues(badge: DefinitionBadgeParLectures, archives: BingoArchive[]) {
+  const fenetre = badge.fenetre;
+  return archives
+    .flatMap((archive) => archive.lectures ?? [])
+    .filter((lecture) => !badge.genre || lecture.genre === badge.genre)
+    .filter((lecture) => !fenetre || estDansFenetre(new Date(lecture.date), fenetre));
+}
+
+/** Une saison revient chaque année : ses occurrences se comptent séparément, jamais ensemble. */
+function cleOccurrenceDe(date: Date, fenetre: FenetreBadge | undefined): number {
+  return fenetre?.type === 'saison' ? cleOccurrence(date, fenetre) : 0;
+}
+
+/** Nombre de lectures retenues pour chaque occurrence de la fenêtre. */
+function compterLecturesParOccurrence(
+  badge: DefinitionBadgeParLectures,
+  archives: BingoArchive[]
+): Map<number, number> {
+  const compteurs = new Map<number, number>();
+  for (const lecture of lecturesRetenues(badge, archives)) {
+    const cle = cleOccurrenceDe(new Date(lecture.date), badge.fenetre);
+    compteurs.set(cle, (compteurs.get(cle) ?? 0) + 1);
   }
+  return compteurs;
+}
+
+function lecturesAtteignent(badge: DefinitionBadgeParLectures, archives: BingoArchive[]): boolean {
+  return [...compterLecturesParOccurrence(badge, archives).values()].some(
+    (nombre) => nombre >= badge.seuil
+  );
+}
+
+function estBadgeAtteint(badge: DefinitionBadge, archives: BingoArchive[]): boolean {
+  if (badge.type === 'exploit') {
+    return archivesDansFenetre(archives, badge).some((a) => archiveSatisfaitExploit(a, badge));
+  }
+  // Les badges de lectures se mesurent sur la date de chaque lecture, pas sur celle de l'archive.
+  if (badge.champ === 'lectures') {
+    return lecturesAtteignent(badge, archives);
+  }
+
+  const archivesPertinentes = archivesDansFenetre(archives, badge);
   const fenetre = badge.fenetre;
   if (fenetre?.type === 'saison') {
     return grouperParOccurrence(archivesPertinentes, fenetre).some(
@@ -265,6 +310,15 @@ export function calculerAvancementBadge({
   // Décision B : l'avancement reflète l'occurrence en cours, donc 0 hors de la fenêtre.
   if (fenetre && !estDansFenetre(maintenant, fenetre)) {
     return { valeur: 0, seuil: badge.seuil };
+  }
+
+  // Les badges de lectures comptent les lectures de l'occurrence en cours, comme le déblocage.
+  if (badge.champ === 'lectures') {
+    const valeur = compterLecturesParOccurrence(
+      badge,
+      archivesComptabilisables(archives, dateActivationBadges)
+    ).get(cleOccurrenceDe(maintenant, fenetre));
+    return { valeur: valeur ?? 0, seuil: badge.seuil };
   }
 
   let retenues = archivesDansFenetre(

@@ -238,5 +238,27 @@
   { "id": "cosy-mystery-02", "texte": "A cozy mystery featuring a detective pet", "genre": "cosy-mystery" },
   { "id": "cosy-mystery-03", "texte": "A cozy mystery featuring an amateur sleuth (librarian, gardener...)", "genre": "cosy-mystery" },
   { "id": "cosy-mystery-04", "texte": "A cozy mystery set in a quaint countryside village", "genre": "cosy-mystery" },
-  { "id": "cosy-mystery-05", "texte": "A feel-good cozy mystery with zero graphic violence", "genre": "cosy-mystery" }
+  { "id": "cosy-mystery-05", "texte": "A feel-good cozy mystery with zero graphic violence", "genre": "cosy-mystery" },
+
+  { "id": "thriller-01", "texte": "A psychological thriller with an unreliable narrator", "genre": "thriller" },
+  { "id": "thriller-02", "texte": "A thriller with a ticking clock from the very start", "genre": "thriller" },
+  { "id": "thriller-03", "texte": "A domestic thriller centered on a couple or family", "genre": "thriller" },
+  { "id": "thriller-04", "texte": "A thriller with an unexpected final plot twist", "genre": "thriller" },
+  { "id": "thriller-05", "texte": "A paranoid or conspiracy thriller", "genre": "thriller" },
+  { "id": "thriller-06", "texte": "A thriller set in an isolated or closed-off location", "genre": "thriller" },
+  { "id": "thriller-07", "texte": "An espionage or geopolitical thriller", "genre": "thriller" },
+  { "id": "thriller-08", "texte": "A thriller featuring someone on the run or being hunted", "genre": "thriller" },
+  { "id": "thriller-09", "texte": "A medical, technological, or scientific thriller", "genre": "thriller" },
+  { "id": "thriller-10", "texte": "A thriller read in one sitting or within a few days", "genre": "thriller" },
+
+  { "id": "horreur-01", "texte": "A horror book featuring a haunted house or place", "genre": "horreur" },
+  { "id": "horreur-02", "texte": "A folk or pagan horror book", "genre": "horreur" },
+  { "id": "horreur-03", "texte": "A cosmic or Lovecraftian horror book", "genre": "horreur" },
+  { "id": "horreur-04", "texte": "A horror book featuring a monster or creature", "genre": "horreur" },
+  { "id": "horreur-05", "texte": "A body horror book", "genre": "horreur" },
+  { "id": "horreur-06", "texte": "A horror book set in a forest, on an island, or in a remote location", "genre": "horreur" },
+  { "id": "horreur-07", "texte": "A horror book involving a cult or ritual", "genre": "horreur" },
+  { "id": "horreur-08", "texte": "A gothic horror book", "genre": "horreur" },
+  { "id": "horreur-09", "texte": "A slasher or survival horror book", "genre": "horreur" },
+  { "id": "horreur-10", "texte": "A horror book by a classic author of the genre", "genre": "horreur" }
 ]

@@ -3,17 +3,18 @@ import { useEffect, useId, useRef } from 'react';
 import { Trans } from '@lingui/react/macro';
 import { useLingui } from '@lingui/react';
 import { ListeLivresLus } from './ListeLivresLus';
-import type { BingoAvecLivres, LivreLu } from '../litto-bingo-livres';
+import type { BingoAvecLivres, LivreDate, LivreLu } from '../litto-bingo-livres';
 import '../styles/ModaleLivresLus.css';
 
 export interface ModaleLivresLusProps {
   ouverte: boolean;
   livres: LivreLu[];
+  livresParDate: LivreDate[];
   bingos: BingoAvecLivres[];
   onFermer: () => void;
 }
 
-export function ModaleLivresLus({ ouverte, livres, bingos, onFermer }: ModaleLivresLusProps) {
+export function ModaleLivresLus({ ouverte, livres, bingos, onFermer, livresParDate }: ModaleLivresLusProps) {
   useLingui(); // abonne le composant aux changements de langue
   const dialogRef = useRef<HTMLDialogElement>(null);
   const elementDeclencheurRef = useRef<HTMLElement | null>(null);
@@ -65,7 +66,7 @@ export function ModaleLivresLus({ ouverte, livres, bingos, onFermer }: ModaleLiv
         </div>
 
         <div className="modale-livres__corps">
-          {ouverte && <ListeLivresLus livres={livres} bingos={bingos} />}
+          {ouverte && <ListeLivresLus livres={livres} livresParDate={livresParDate} bingos={bingos} />} 
         </div>
       </div>
     </dialog>

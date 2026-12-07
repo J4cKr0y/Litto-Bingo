@@ -37,6 +37,8 @@ describe('construireCatalogue : badges saisonniers', () => {
   const ETE = { type: 'saison', debut: { mois: 6, jour: 21 }, fin: { mois: 9, jour: 22 } } as const;
   const AUTOMNE = { type: 'saison', debut: { mois: 9, jour: 23 }, fin: { mois: 12, jour: 20 } } as const;
   const HIVER = { type: 'saison', debut: { mois: 12, jour: 21 }, fin: { mois: 3, jour: 19 } } as const;
+  const HALLOWEEN = { type: 'saison', debut: { mois: 10, jour: 24 }, fin: { mois: 10, jour: 31 } } as const;
+  const DECEMBRE = { type: 'saison', debut: { mois: 12, jour: 1 }, fin: { mois: 12, jour: 31 } } as const;
 
   const attendus: DefinitionBadge[] = [
     { id: 'bourgeon', type: 'quantitatif', champ: 'bingosCompletes', seuil: 1, fenetre: PRINTEMPS },
@@ -54,12 +56,22 @@ describe('construireCatalogue : badges saisonniers', () => {
     { id: 'explorateur-brumeux', type: 'quantitatif', champ: 'genresDistincts', seuil: 3, fenetre: AUTOMNE },
     { id: 'au-coin-du-feu', type: 'quantitatif', champ: 'bingosCompletes', seuil: 1, fenetre: HIVER },
     { id: 'flocon-d-or', type: 'exploit', critere: 'casesRenouveleesMax', seuil: 0, fenetre: HIVER },
+    { id: 'automne-frissonnant', type: 'quantitatif', champ: 'lectures', genre: 'horreur', seuil: 1, fenetre: HALLOWEEN },
+    { id: 'calendrier-de-l-avent', type: 'quantitatif', champ: 'lectures', seuil: 24, fenetre: DECEMBRE },
   ];
 
   it.each(attendus)('contient le badge saisonnier $id', (attendu) => {
     const catalogue = construireCatalogue(2027, ['roman', 'policier']);
 
     expect(catalogue.find((badge) => badge.id === attendu.id)).toEqual(attendu);
+  });
+    it("range les badges dans l'ordre des saisons, pour que les notifications simultanées suivent le calendrier", () => {
+    const ids = construireCatalogue(2027, ['roman']).map((badge) => badge.id);
+
+    expect(ids.indexOf('explorateur-brumeux')).toBeLessThan(ids.indexOf('automne-frissonnant'));
+    expect(ids.indexOf('automne-frissonnant')).toBeLessThan(ids.indexOf('au-coin-du-feu'));
+    expect(ids.indexOf('flocon-d-or')).toBeLessThan(ids.indexOf('calendrier-de-l-avent'));
+    expect(ids.indexOf('calendrier-de-l-avent')).toBeLessThan(ids.indexOf('pionnier-2027'));
   });
 });
 

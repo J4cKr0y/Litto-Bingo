@@ -1,4 +1,3 @@
-/* Fichier : src/features/litto-bingo/components/ListeLivresLus.stories.tsx */
 import type { Meta, StoryObj } from '@storybook/react';
 import { ListeLivresLus } from './ListeLivresLus';
 
@@ -30,8 +29,20 @@ const bingos = [
   { id: 'b3', statut: 'complete' as const, taille: 3, dateArchivage: undefined, livres: [] },
 ];
 
-export const Standard: Story = { args: { livres, bingos } };
-export const Vide: Story = { args: { livres: [], bingos: [] } };
+const livresParDate = [
+  { titre: 'Alice', premiereLecture: undefined },
+  { titre: 'Dune', premiereLecture: '2027-01-05T08:00:00.000Z' },
+  { titre: 'dune ', premiereLecture: '2027-02-10T10:00:00.000Z' },
+  { titre: 'Zorro', premiereLecture: '2027-02-10T10:00:00.000Z' },
+];
+
+const livresSansProches = livres.filter((l) => l.similaires.length === 0);
+const livresParDateSansProches = livresParDate.filter((l) =>
+  livresSansProches.some((livre) => livre.titre === l.titre),
+);
+
+export const Standard: Story = { args: { livres, bingos, livresParDate } };
+export const Vide: Story = { args: { livres: [], bingos: [], livresParDate: [] } };
 export const SansProches: Story = {
-  args: { livres: livres.filter((l) => l.similaires.length === 0), bingos },
+  args: { livres: livresSansProches, bingos, livresParDate: livresParDateSansProches },
 };

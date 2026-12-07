@@ -2,6 +2,14 @@ import type { Grille, TailleGrille } from './litto-bingo';
 
 export type StatutArchive = 'complete' | 'abandonne';
 
+export interface LectureArchivee {
+  livre: string;
+  /** ISO 8601, UTC : l'instant où la case a été cochée. */
+  date: string;
+  /** Genre de la consigne de la case. */
+  genre: string;
+}
+
 export interface BingoArchive {
   id: string;
   statut: StatutArchive;
@@ -13,6 +21,8 @@ export interface BingoArchive {
   dureeMs: number | null;
   casesRenouveleesUtilisees: number;
   dateArchivage: string; 
+  /** Absent des archives créées avant l'ajout de ce champ. */
+  lectures?: LectureArchivee[];
 }
 
 function calculerDuree(
@@ -24,6 +34,18 @@ function calculerDuree(
     return null;
   }
   return dateFinArchivage.getTime() - dateDebut.getTime();
+}
+
+function extraireLectures(grille: Grille): LectureArchivee[] {
+  return grille.cases
+    .flatMap((c) =>
+      c.historique.map((entree) => ({
+        livre: entree.livre,
+        date: entree.date,
+        genre: c.consigne.genre,
+      }))
+    )
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 }
 
 export function archiverBingo(
@@ -58,7 +80,8 @@ export function archiverBingo(
     pagesTotales,
     dureeMs: calculerDuree(statut, dateDebut, dateFinArchivage),
     casesRenouveleesUtilisees: grille.casesRenouveleesUtilisees,
-	dateArchivage: dateFinArchivage.toISOString(),
+	  dateArchivage: dateFinArchivage.toISOString(),
+    lectures: extraireLectures(grille),
   };
 }
 

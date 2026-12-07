@@ -1,4 +1,3 @@
-/* Fichier : src/features/litto-bingo/components/ModaleLivresLus.stories.tsx */
 import type { Meta, StoryObj } from '@storybook/react';
 import { ModaleLivresLus } from './ModaleLivresLus';
 
@@ -22,10 +21,16 @@ const bingos = [
   { id: 'b2', statut: 'abandonne' as const, taille: 3, dateArchivage: '2027-02-10T10:00:00.000Z', livres: ['dune '] },
 ];
 
+const livresParDate = [
+  { titre: 'Alice', premiereLecture: undefined },
+  { titre: 'Dune', premiereLecture: '2027-01-05T08:00:00.000Z' },
+  { titre: 'dune ', premiereLecture: '2027-02-10T10:00:00.000Z' },
+];
+
 export const Ouverte: Story = {
-  args: { ouverte: true, livres, bingos, onFermer: () => console.log('fermer') },
+  args: { ouverte: true, livres, bingos, livresParDate, onFermer: () => console.log('fermer') },
 };
 
 export const Vide: Story = {
-  args: { ouverte: true, livres: [], bingos: [], onFermer: () => {} },
+  args: { ouverte: true, livres: [], bingos: [], livresParDate: [], onFermer: () => {} },
 };

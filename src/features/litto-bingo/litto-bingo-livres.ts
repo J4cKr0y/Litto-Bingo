@@ -79,3 +79,31 @@ export function regrouperLivresParBingo(archives: BingoArchive[]): BingoAvecLivr
       return Number.isNaN(ecart) ? 0 : ecart;
     });
 }
+
+export interface LivreDate {
+  titre: string;
+  /** Instant ISO (UTC) de la première lecture connue ; absent si aucune lecture n'est datée. */
+  premiereLecture: string | undefined;
+}
+
+export function listerLivresParDate(archives: BingoArchive[], locale: string): LivreDate[] {
+  const premieresLectures = new Map<string, string>();
+
+  for (const archive of archives) {
+    for (const lecture of archive.lectures ?? []) {
+      const connue = premieresLectures.get(lecture.livre);
+      if (connue === undefined || new Date(lecture.date).getTime() < new Date(connue).getTime()) {
+        premieresLectures.set(lecture.livre, lecture.date);
+      }
+    }
+  }
+
+  // Un titre sans date est forcément plus ancien que toute lecture datée.
+  const instant = (livre: LivreDate): number =>
+    livre.premiereLecture ? new Date(livre.premiereLecture).getTime() : Number.MIN_SAFE_INTEGER;
+
+  // À instant égal, l'ordre alphabétique de listerLivresLus est conservé (le tri est stable).
+  return listerLivresLus(archives, locale)
+    .map(({ titre }) => ({ titre, premiereLecture: premieresLectures.get(titre) }))
+    .sort((a, b) => instant(a) - instant(b));
+}

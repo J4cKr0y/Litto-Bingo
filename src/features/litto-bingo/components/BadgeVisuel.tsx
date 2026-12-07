@@ -32,6 +32,20 @@ export const PICTOGRAMMES = {
   ],
   coeur: ['M12 21C5 15 3 11 3 8a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 3-2 7-9 13z'],
   drapeau: ['M5 21V4', 'M5 4h12l-2 4 2 4H5'],
+  calendrier: [
+    'M4 6h16v14H4z',
+    'M4 10h16',
+    'M8 3v5',
+    'M16 3v5',
+    'M8 14h2',
+    'M14 14h2',
+    'M8 17h2',
+  ],
+  fantome: [
+    'M5 21V11a7 7 0 0 1 14 0v10l-2.5-2-2.5 2-2-2-2 2-2.5-2z',
+    'M9.5 11h.01',
+    'M14.5 11h.01',
+  ],
 } as const;
 
 /** Couleurs de fond des sceaux (le glyphe est blanc dessus). */

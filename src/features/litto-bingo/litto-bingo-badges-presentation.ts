@@ -63,6 +63,20 @@ export function obtenirPresentationBadge(id: string): PresentationBadge {
       return { nom: t`Au coin du feu`, description: t`Complète un bingo en hiver (21 décembre – 19 mars).`, pictogramme: 'flamme', teinte: 'hiver' };
     case 'flocon-d-or':
       return { nom: t`Flocon d’or`, description: t`Complète en hiver un bingo sans renouveler aucune consigne.`, pictogramme: 'flocon', teinte: 'hiver' };
+    case 'automne-frissonnant':
+      return {
+        nom: t`Automne frissonnant`,
+        description: t`Lis un livre d’horreur entre le 24 et le 31 octobre.`,
+        pictogramme: 'fantome',
+        teinte: 'automne',
+      };
+    case 'calendrier-de-l-avent':
+      return {
+        nom: t`Calendrier de l’Avent`,
+        description: t`Valide au moins 24 lectures pendant le mois de décembre.`,
+        pictogramme: 'calendrier',
+        teinte: 'hiver',
+      };
     default:
       return { nom: id, description: '', pictogramme: 'etoile', teinte: 'ambre' };
   }

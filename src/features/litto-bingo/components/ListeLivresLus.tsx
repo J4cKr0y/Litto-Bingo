@@ -3,14 +3,15 @@ import { useId, useState } from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { useLingui } from '@lingui/react';
-import type { BingoAvecLivres, LivreLu } from '../litto-bingo-livres';
+import type { BingoAvecLivres, LivreDate, LivreLu } from '../litto-bingo-livres';
 import '../styles/utilitaires.css';
 import '../styles/ListeLivresLus.css';
 
-type ModeTri = 'alphabetique' | 'bingo';
+type ModeTri = 'alphabetique' | 'date' | 'bingo';
 
 export interface ListeLivresLusProps {
   livres: LivreLu[];
+  livresParDate: LivreDate[];
   bingos: BingoAvecLivres[];
 }
 
@@ -23,7 +24,7 @@ function listerProches(titres: string[]): string {
   return titres.map((titre) => `“${titre}”`).join(', ');
 }
 
-export function ListeLivresLus({ livres, bingos }: ListeLivresLusProps) {
+export function ListeLivresLus({ livres, livresParDate, bingos }: ListeLivresLusProps) {
   const { i18n } = useLingui(); // abonne le composant aux changements de langue
   const [mode, setMode] = useState<ModeTri>('alphabetique');
   const idGroupe = useId();
@@ -37,6 +38,7 @@ export function ListeLivresLus({ livres, bingos }: ListeLivresLusProps) {
   }
 
   const aDesProches = livres.some((livre) => livre.similaires.length > 0);
+  const aDesTitresSansDate = livresParDate.some((livre) => !livre.premiereLecture);
 
   return (
     <div className="liste-livres">
@@ -71,6 +73,16 @@ export function ListeLivresLus({ livres, bingos }: ListeLivresLusProps) {
           <input
             type="radio"
             name={`tri-livres-${idGroupe}`}
+            value="date"
+            checked={mode === 'date'}
+            onChange={() => setMode('date')}
+          />
+          <Trans>Par date de lecture</Trans>
+        </label>
+        <label className="liste-livres__choix">
+          <input
+            type="radio"
+            name={`tri-livres-${idGroupe}`}
             value="bingo"
             checked={mode === 'bingo'}
             onChange={() => setMode('bingo')}
@@ -79,7 +91,7 @@ export function ListeLivresLus({ livres, bingos }: ListeLivresLusProps) {
         </label>
       </fieldset>
 
-      {mode === 'alphabetique' ? (
+      {mode === 'alphabetique' && (
         <ul className="liste-livres__liste" role="list">
           {livres.map((livre) => (
             <li key={livre.titre} className="liste-livres__livre">
@@ -97,7 +109,34 @@ export function ListeLivresLus({ livres, bingos }: ListeLivresLusProps) {
             </li>
           ))}
         </ul>
-      ) : (
+      )}
+
+      {mode === 'date' && (
+        <>
+          {aDesTitresSansDate && (
+            <p className="liste-livres__aide">
+              <Trans>
+                Les livres marqués « Date inconnue » ont été archivés avant l’enregistrement des
+                dates de lecture.
+              </Trans>
+            </p>
+          )}
+          <ul className="liste-livres__liste" role="list">
+            {livresParDate.map((livre) => (
+              <li key={livre.titre} className="liste-livres__livre">
+                <span className="liste-livres__titre">{livre.titre}</span>
+                <span className="liste-livres__meta">
+                  {livre.premiereLecture
+                    ? t`Première lecture : ${formaterDate(livre.premiereLecture, i18n.locale)}`
+                    : t`Date inconnue`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {mode === 'bingo' && (
         <div className="liste-livres__bingos">
           {bingos.map((bingo, index) => {
             const idTitre = `${idGroupe}-bingo-${index}`;

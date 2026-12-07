@@ -14,17 +14,17 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. placeholder {0}: livres.length
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:44
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:46
 msgid "{0, plural, one {# livre distinct} other {# livres distincts}}"
 msgstr "{0, plural, one {# livre distinct} other {# livres distincts}}"
 
 #. placeholder {0}: bingo.livres.length
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:106
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:145
 msgid "{0, plural, one {# livre} other {# livres}}"
 msgstr "{0, plural, one {# livre} other {# livres}}"
 
 #. placeholder {0}: livre.nombreBingos
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:89
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:101
 msgid "{0, plural, one {Dans # bingo} other {Dans # bingos}}"
 msgstr "{0, plural, one {Dans # bingo} other {Dans # bingos}}"
 
@@ -68,7 +68,7 @@ msgid "{valeurAffichee} sur {seuil}"
 msgstr "{valeurAffichee} sur {seuil}"
 
 #: src/features/litto-bingo/components/PageBadges.tsx:24
-#: src/features/litto-bingo/components/PageHistorique.tsx:34
+#: src/features/litto-bingo/components/PageHistorique.tsx:39
 msgid "← Retour au bingo"
 msgstr "← Retour au bingo"
 
@@ -81,7 +81,7 @@ msgid "🎉 Bingo complété ! Bravo pour cette belle pile de lectures."
 msgstr "🎉 Bingo complété ! Bravo pour cette belle pile de lectures."
 
 #: src/features/litto-bingo/components/LigneHistorique.tsx:37
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:105
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:144
 msgid "Abandonné"
 msgstr "Abandonné"
 
@@ -110,17 +110,21 @@ msgstr "Aucun badge pour l’instant : complète un bingo pour débloquer le pre
 msgid "Aucun bingo dans votre historique pour l'instant."
 msgstr "Aucun bingo dans votre historique pour l'instant."
 
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:118
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:157
 msgid "Aucun livre enregistré pour ce bingo."
 msgstr "Aucun livre enregistré pour ce bingo."
 
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:34
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:35
 msgid "Aucun livre pour l’instant : complète un bingo pour commencer ta liste."
 msgstr "Aucun livre pour l’instant : complète un bingo pour commencer ta liste."
 
 #: src/features/litto-bingo/components/TableauStatistiques.tsx:28
 msgid "Aucune donnée disponible pour l'instant — complétez ou abandonnez un premier bingo pour voir vos statistiques."
 msgstr "Aucune donnée disponible pour l'instant — complétez ou abandonnez un premier bingo pour voir vos statistiques."
+
+#: src/features/litto-bingo/litto-bingo-badges-presentation.ts:68
+msgid "Automne frissonnant"
+msgstr "Automne frissonnant"
 
 #. placeholder {0}: notification.nom
 #: src/features/litto-bingo/components/ZoneNotificationsBadges.tsx:86
@@ -151,7 +155,7 @@ msgstr "Bibliophile"
 msgid "Bingo expiré"
 msgstr "Bingo expiré"
 
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:111
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:150
 msgid "Bingo n° {numero}"
 msgstr "Bingo n° {numero}"
 
@@ -166,6 +170,10 @@ msgstr "Bingos réussis"
 #: src/features/litto-bingo/litto-bingo-badges-presentation.ts:51
 msgid "Bourgeon"
 msgstr "Bourgeon"
+
+#: src/features/litto-bingo/litto-bingo-badges-presentation.ts:75
+msgid "Calendrier de l’Avent"
+msgstr "Calendrier de l’Avent"
 
 #: src/features/litto-bingo/components/TableauStatistiques.tsx:45
 msgid "Cases complétées"
@@ -198,7 +206,7 @@ msgid "Commencer un nouveau bingo"
 msgstr "Commencer un nouveau bingo"
 
 #: src/features/litto-bingo/components/LigneHistorique.tsx:37
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:105
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:144
 msgid "Complété"
 msgstr "Complété"
 
@@ -274,7 +282,8 @@ msgstr "Créer votre bingo"
 msgid "Date de fin (optionnelle)"
 msgstr "Date de fin (optionnelle)"
 
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:18
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:19
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:131
 msgid "Date inconnue"
 msgstr "Date inconnue"
 
@@ -318,7 +327,7 @@ msgstr "Explorateur brumeux"
 msgid "Exporter en image"
 msgstr "Exporter en image"
 
-#: src/features/litto-bingo/components/ModaleLivresLus.tsx:63
+#: src/features/litto-bingo/components/ModaleLivresLus.tsx:64
 #: src/features/litto-bingo/components/NotificationBadge.tsx:52
 msgid "Fermer"
 msgstr "Fermer"
@@ -424,7 +433,11 @@ msgstr "Lectures précédentes"
 msgid "Légende"
 msgstr "Légende"
 
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:49
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:118
+msgid "Les livres marqués « Date inconnue » ont été archivés avant l’enregistrement des dates de lecture."
+msgstr "Les livres marqués « Date inconnue » ont été archivés avant l’enregistrement des dates de lecture."
+
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:51
 msgid "Les titres signalés comme proches ne diffèrent que par la casse, les accents ou les espaces. Ils comptent comme des livres distincts."
 msgstr "Les titres signalés comme proches ne diffèrent que par la casse, les accents ou les espaces. Ils comptent comme des livres distincts."
 
@@ -459,6 +472,10 @@ msgstr "Lis au moins 3 genres différents pendant le même automne."
 #: src/features/litto-bingo/litto-bingo-badges-presentation.ts:43
 msgid "Lis tous les genres du catalogue."
 msgstr "Lis tous les genres du catalogue."
+
+#: src/features/litto-bingo/litto-bingo-badges-presentation.ts:69
+msgid "Lis un livre d’horreur entre le 24 et le 31 octobre."
+msgstr "Lis un livre d’horreur entre le 24 et le 31 octobre."
 
 #: src/features/litto-bingo/components/TableauStatistiques.tsx:49
 msgid "Livres distincts lus"
@@ -496,11 +513,15 @@ msgstr "Nouveaux badges"
 msgid "Pages lues"
 msgstr "Pages lues"
 
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:78
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:90
 msgid "Par bingo"
 msgstr "Par bingo"
 
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:68
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:80
+msgid "Par date de lecture"
+msgstr "Par date de lecture"
+
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:70
 msgid "Par ordre alphabétique"
 msgstr "Par ordre alphabétique"
 
@@ -529,8 +550,13 @@ msgstr "Pionnier de l’année"
 msgid "Premier pas"
 msgstr "Premier pas"
 
+#. placeholder {0}: formaterDate(livre.premiereLecture, i18n.locale)
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:130
+msgid "Première lecture : {0}"
+msgstr "Première lecture : {0}"
+
 #. placeholder {0}: listerProches(livre.similaires)
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:94
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:106
 msgid "Proche de : {0}"
 msgstr "Proche de : {0}"
 
@@ -566,7 +592,7 @@ msgstr "Tous genres"
 msgid "Tout fermer"
 msgstr "Tout fermer"
 
-#: src/features/litto-bingo/components/ListeLivresLus.tsx:58
+#: src/features/litto-bingo/components/ListeLivresLus.tsx:60
 msgid "Trier les livres"
 msgstr "Trier les livres"
 
@@ -581,6 +607,10 @@ msgstr "Un nouveau bingo remplacera définitivement celui en cours. Il sera arch
 #: src/features/litto-bingo/components/BoiteSuggestion.tsx:33
 msgid "Une suggestion, un bug à signaler ?"
 msgstr "Une suggestion, un bug à signaler ?"
+
+#: src/features/litto-bingo/litto-bingo-badges-presentation.ts:76
+msgid "Valide au moins 24 lectures pendant le mois de décembre."
+msgstr "Valide au moins 24 lectures pendant le mois de décembre."
 
 #: src/features/litto-bingo/components/FormulaireLivre.tsx:219
 msgid "Valider"
@@ -613,11 +643,11 @@ msgstr "Voir mon historique"
 msgid "Vos badges"
 msgstr "Vos badges"
 
-#: src/features/litto-bingo/components/ModaleLivresLus.tsx:56
+#: src/features/litto-bingo/components/ModaleLivresLus.tsx:57
 msgid "Vos livres lus"
 msgstr "Vos livres lus"
 
-#: src/features/litto-bingo/components/PageHistorique.tsx:30
+#: src/features/litto-bingo/components/PageHistorique.tsx:35
 msgid "Votre historique de lecture"
 msgstr "Votre historique de lecture"
 

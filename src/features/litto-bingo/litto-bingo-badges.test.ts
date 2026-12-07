@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { BingoArchive } from './litto-bingo-archive';
+import type { BingoArchive, LectureArchivee } from './litto-bingo-archive';
 import {
   appliquerBadgesDebloques,
   calculerAvancementBadge,
@@ -7,7 +7,9 @@ import {
   estBadgeExportable,
   familleBadge,
   marquerBadgeNotifie,
+  type DefinitionBadge,
 } from './litto-bingo-badges';
+
 
 // helper
 function creerArchive(surcharges: Partial<BingoArchive> = {}): BingoArchive {
@@ -1294,5 +1296,356 @@ describe('calculerAvancementBadge', () => {
         maintenant: new Date('2028-05-15T12:00:00Z'),
       })
     ).toEqual({ valeur: 1, seuil: 1 });
+  });
+});
+
+describe('badges fondés sur les lectures datées', () => {
+  const DATE_ACTIVATION = new Date('2026-01-01T00:00:00Z');
+
+  const AVENT: DefinitionBadge = {
+    id: 'calendrier-de-l-avent',
+    type: 'quantitatif',
+    champ: 'lectures',
+    seuil: 24,
+    fenetre: { type: 'saison', debut: { mois: 12, jour: 1 }, fin: { mois: 12, jour: 31 } },
+  };
+
+  function lecturesLe(date: string, nombre: number, genre = 'roman'): LectureArchivee[] {
+    return Array.from({ length: nombre }, (_, i) => ({ livre: `Livre ${i}`, date, genre }));
+  }
+
+  it('débloque le badge quand 24 lectures sont datées dans la fenêtre', () => {
+    const resultat = calculerBadgesDebloques({
+      archives: [
+        creerArchive({
+          dateArchivage: '2027-12-28T12:00:00.000Z',
+          lectures: lecturesLe('2027-12-10T09:00:00.000Z', 24),
+        }),
+      ],
+      catalogue: [AVENT],
+      dateActivationBadges: DATE_ACTIVATION,
+      progressionActuelle: { badgesDebloques: [] },
+    });
+
+    expect(resultat).toEqual([{ id: 'calendrier-de-l-avent', notifie: false }]);
+  });
+  function seuls(archives: BingoArchive[], badge: DefinitionBadge = AVENT) {
+    return calculerBadgesDebloques({
+      archives,
+      catalogue: [badge],
+      dateActivationBadges: DATE_ACTIVATION,
+      progressionActuelle: { badgesDebloques: [] },
+    });
+  }
+
+  const DEBLOQUE = [{ id: 'calendrier-de-l-avent', notifie: false }];
+
+  // --- Verrous : ces sept tests doivent passer d'emblée ---
+
+  it('ne débloque pas le badge avec 23 lectures', () => {
+    expect(
+      seuls([creerArchive({ dateArchivage: '2027-12-28T12:00:00.000Z', lectures: lecturesLe('2027-12-10T09:00:00.000Z', 23) })])
+    ).toEqual([]);
+  });
+
+  it('ignore les lectures d\'un bingo abandonné', () => {
+    expect(
+      seuls([
+        creerArchive({
+          statut: 'abandonne',
+          dureeMs: null,
+          dateArchivage: '2027-12-28T12:00:00.000Z',
+          lectures: lecturesLe('2027-12-10T09:00:00.000Z', 24),
+        }),
+      ])
+    ).toEqual([]);
+  });
+
+  it("ignore une archive créée avant l'enrichissement, qui n'a aucune lecture", () => {
+    expect(seuls([creerArchive({ dateArchivage: '2027-12-28T12:00:00.000Z' })])).toEqual([]);
+  });
+
+  it('compte chaque relecture, même avec le même titre', () => {
+    const lectures = Array.from({ length: 24 }, () => ({
+      livre: 'Dune',
+      date: '2027-12-10T09:00:00.000Z',
+      genre: 'roman',
+    }));
+
+    expect(seuls([creerArchive({ dateArchivage: '2027-12-28T12:00:00.000Z', lectures })])).toEqual(DEBLOQUE);
+  });
+
+  it('additionne les lectures de plusieurs bingos complétés du même décembre', () => {
+    expect(
+      seuls([
+        creerArchive({ dateArchivage: '2027-12-05T12:00:00.000Z', lectures: lecturesLe('2027-12-03T09:00:00.000Z', 12) }),
+        creerArchive({ dateArchivage: '2027-12-20T12:00:00.000Z', lectures: lecturesLe('2027-12-18T09:00:00.000Z', 12) }),
+      ])
+    ).toEqual(DEBLOQUE);
+  });
+
+  it('ne cumule pas les lectures de deux décembres différents', () => {
+    expect(
+      seuls([
+        creerArchive({ dateArchivage: '2026-12-20T12:00:00.000Z', lectures: lecturesLe('2026-12-10T09:00:00.000Z', 12) }),
+        creerArchive({ dateArchivage: '2027-12-20T12:00:00.000Z', lectures: lecturesLe('2027-12-10T09:00:00.000Z', 12) }),
+      ])
+    ).toEqual([]);
+  });
+
+  it("ignore un bingo archivé avant l'activation des badges", () => {
+    expect(
+      seuls([creerArchive({ dateArchivage: '2025-12-28T12:00:00.000Z', lectures: lecturesLe('2025-12-10T09:00:00.000Z', 24) })])
+    ).toEqual([]);
+  });
+
+  // --- Les deux tests qui imposent la date de la lecture ---
+
+  it("ne compte pas les lectures de novembre, même dans un bingo archivé en décembre", () => {
+    expect(
+      seuls([creerArchive({ dateArchivage: '2027-12-28T12:00:00.000Z', lectures: lecturesLe('2027-11-10T09:00:00.000Z', 24) })])
+    ).toEqual([]);
+  });
+
+  it("compte les lectures de décembre, même dans un bingo archivé en janvier", () => {
+    expect(
+      seuls([creerArchive({ dateArchivage: '2028-01-03T12:00:00.000Z', lectures: lecturesLe('2027-12-10T09:00:00.000Z', 24) })])
+    ).toEqual(DEBLOQUE);
+  });
+  // --- Verrous : les quatre limites de décembre, au premier et au dernier instant du mois ---
+
+  it.each([
+    ['2027-12-01T00:00:00.000Z', true],
+    ['2027-11-30T23:59:59.000Z', false],
+    ['2027-12-31T23:59:59.000Z', true],
+    ['2028-01-01T00:00:00.000Z', false],
+  ])('pour 24 lectures datées du %s, le badge de décembre est débloqué : %s', (date, attendu) => {
+    const archive = creerArchive({
+      dateArchivage: '2028-02-01T12:00:00.000Z',
+      lectures: lecturesLe(date, 24),
+    });
+
+    expect(seuls([archive])).toEqual(attendu ? DEBLOQUE : []);
+  });
+
+  // --- Automne Frissonnant : une lecture d'horreur du 24 au 31 octobre ---
+
+  const HALLOWEEN: DefinitionBadge = {
+    id: 'automne-frissonnant',
+    type: 'quantitatif',
+    champ: 'lectures',
+    genre: 'horreur',
+    seuil: 1,
+    fenetre: { type: 'saison', debut: { mois: 10, jour: 24 }, fin: { mois: 10, jour: 31 } },
+  };
+  const FRISSONNANT = [{ id: 'automne-frissonnant', notifie: false }];
+
+  function archiveAvec(lectures: LectureArchivee[]) {
+    return creerArchive({ dateArchivage: '2027-11-05T12:00:00.000Z', lectures });
+  }
+
+  it("débloque Automne Frissonnant pour une lecture d'horreur datée d'Halloween", () => {
+    expect(seuls([archiveAvec(lecturesLe('2027-10-31T20:00:00.000Z', 1, 'horreur'))], HALLOWEEN)).toEqual(
+      FRISSONNANT
+    );
+  });
+
+  it.each([
+    ['2027-10-24T00:00:00.000Z', true],
+    ['2027-10-23T23:59:59.000Z', false],
+    ['2027-10-31T23:59:59.000Z', true],
+    ['2027-11-01T00:00:00.000Z', false],
+  ])("pour une lecture d'horreur datée du %s, Automne Frissonnant est débloqué : %s", (date, attendu) => {
+    expect(seuls([archiveAvec(lecturesLe(date, 1, 'horreur'))], HALLOWEEN)).toEqual(
+      attendu ? FRISSONNANT : []
+    );
+  });
+
+  // --- Les deux tests qui imposent le filtre de genre ---
+
+  it("ne compte pas une lecture d'un autre genre, même datée d'Halloween", () => {
+    expect(seuls([archiveAvec(lecturesLe('2027-10-31T20:00:00.000Z', 1, 'roman'))], HALLOWEEN)).toEqual([]);
+  });
+
+  it("ne mélange pas les genres : l'horreur hors fenêtre et un autre genre dans la fenêtre ne suffisent pas", () => {
+    expect(
+      seuls(
+        [
+          archiveAvec([
+            ...lecturesLe('2027-10-20T20:00:00.000Z', 1, 'horreur'),
+            ...lecturesLe('2027-10-28T20:00:00.000Z', 3, 'roman'),
+          ]),
+        ],
+        HALLOWEEN
+      )
+    ).toEqual([]);
+  });
+});
+
+describe('calculerAvancementBadge : badges fondés sur les lectures', () => {
+  const DATE_ACTIVATION = new Date('2026-01-01T00:00:00Z');
+  const AVENT: DefinitionBadge = {
+    id: 'calendrier-de-l-avent',
+    type: 'quantitatif',
+    champ: 'lectures',
+    seuil: 24,
+    fenetre: { type: 'saison', debut: { mois: 12, jour: 1 }, fin: { mois: 12, jour: 31 } },
+  };
+  const HALLOWEEN: DefinitionBadge = {
+    id: 'automne-frissonnant',
+    type: 'quantitatif',
+    champ: 'lectures',
+    genre: 'horreur',
+    seuil: 1,
+    fenetre: { type: 'saison', debut: { mois: 10, jour: 24 }, fin: { mois: 10, jour: 31 } },
+  };
+
+  function lectures(date: string, nombre: number, genre = 'roman'): LectureArchivee[] {
+    return Array.from({ length: nombre }, (_, i) => ({ livre: `Livre ${i}`, date, genre }));
+  }
+
+  function avancement(badge: DefinitionBadge, archives: BingoArchive[], maintenant: string) {
+    return calculerAvancementBadge({
+      badge,
+      archives,
+      dateActivationBadges: DATE_ACTIVATION,
+      maintenant: new Date(maintenant),
+    });
+  }
+
+  it('compte les lectures de décembre en cours', () => {
+    const archive = creerArchive({
+      dateArchivage: '2027-12-12T12:00:00.000Z',
+      lectures: lectures('2027-12-10T09:00:00.000Z', 12),
+    });
+
+    expect(avancement(AVENT, [archive], '2027-12-15T12:00:00Z')).toEqual({ valeur: 12, seuil: 24 });
+  });
+
+  it("affiche 0 hors de la fenêtre, même si des lectures d'un décembre passé existent", () => {
+    const archive = creerArchive({
+      dateArchivage: '2027-12-12T12:00:00.000Z',
+      lectures: lectures('2027-12-10T09:00:00.000Z', 12),
+    });
+
+    expect(avancement(AVENT, [archive], '2028-03-15T12:00:00Z')).toEqual({ valeur: 0, seuil: 24 });
+  });
+
+  it("ne compte pas les lectures d'un autre décembre", () => {
+    const archive = creerArchive({
+      dateArchivage: '2027-12-12T12:00:00.000Z',
+      lectures: [...lectures('2026-12-10T09:00:00.000Z', 5), ...lectures('2027-12-10T09:00:00.000Z', 7)],
+    });
+
+    expect(avancement(AVENT, [archive], '2027-12-15T12:00:00Z')).toEqual({ valeur: 7, seuil: 24 });
+  });
+
+  it("compte, pour Halloween, les seules lectures d'horreur de la fenêtre en cours", () => {
+    const archive = creerArchive({
+      dateArchivage: '2027-11-02T12:00:00.000Z',
+      lectures: [
+        ...lectures('2027-10-30T20:00:00.000Z', 1, 'horreur'),
+        ...lectures('2027-10-30T20:00:00.000Z', 4, 'roman'),
+        ...lectures('2027-10-10T20:00:00.000Z', 2, 'horreur'),
+      ],
+    });
+
+    expect(avancement(HALLOWEEN, [archive], '2027-10-31T12:00:00Z')).toEqual({ valeur: 1, seuil: 1 });
+  });
+
+  it("ignore les lectures d'un bingo abandonné, comme le déblocage", () => {
+    const archive = creerArchive({
+      statut: 'abandonne',
+      dureeMs: null,
+      dateArchivage: '2027-12-12T12:00:00.000Z',
+      lectures: lectures('2027-12-10T09:00:00.000Z', 12),
+    });
+
+    expect(avancement(AVENT, [archive], '2027-12-15T12:00:00Z')).toEqual({ valeur: 0, seuil: 24 });
+  });
+});
+
+describe('badges de lectures sans fenêtre de saison', () => {
+  const DATE_ACTIVATION = new Date('2026-01-01T00:00:00Z');
+  const SANS_FENETRE: DefinitionBadge = {
+    id: 'lecteur-assidu',
+    type: 'quantitatif',
+    champ: 'lectures',
+    seuil: 2,
+  };
+  const SUR_2027: DefinitionBadge = {
+    id: 'lecteur-2027',
+    type: 'quantitatif',
+    champ: 'lectures',
+    seuil: 4,
+    fenetre: { type: 'anneeCivile', annee: 2027 },
+  };
+
+  function lecturesLe(date: string, nombre: number): LectureArchivee[] {
+    return Array.from({ length: nombre }, (_, i) => ({ livre: `Livre ${i}`, date, genre: 'roman' }));
+  }
+
+  function debloques(badge: DefinitionBadge, archives: BingoArchive[]) {
+    return calculerBadgesDebloques({
+      archives,
+      catalogue: [badge],
+      dateActivationBadges: DATE_ACTIVATION,
+      progressionActuelle: { badgesDebloques: [] },
+    });
+  }
+
+  it('compte toutes les lectures, sans tenir compte de leur date, quand il n\'y a pas de fenêtre', () => {
+    const archive = creerArchive({
+      dateArchivage: '2027-03-01T12:00:00.000Z',
+      lectures: [...lecturesLe('2026-05-01T09:00:00.000Z', 1), ...lecturesLe('2027-02-01T09:00:00.000Z', 1)],
+    });
+
+    expect(debloques(SANS_FENETRE, [archive])).toEqual([{ id: 'lecteur-assidu', notifie: false }]);
+  });
+
+  it("ne compte rien pour une archive sans lectures, créée avant l'enrichissement", () => {
+    expect(debloques({ ...SANS_FENETRE, seuil: 1 }, [creerArchive({ dateArchivage: '2027-03-01T12:00:00.000Z' })])).toEqual([]);
+  });
+
+  it("ne compte que l'année civile de la fenêtre, et ne mélange pas deux années", () => {
+    const archive = creerArchive({
+      dateArchivage: '2028-02-01T12:00:00.000Z',
+      lectures: [...lecturesLe('2027-06-01T09:00:00.000Z', 3), ...lecturesLe('2028-01-10T09:00:00.000Z', 3)],
+    });
+
+    expect(debloques(SUR_2027, [archive])).toEqual([]);
+    expect(debloques({ ...SUR_2027, seuil: 3 }, [archive])).toEqual([{ id: 'lecteur-2027', notifie: false }]);
+  });
+
+  it("calcule l'avancement d'un badge de lectures sans fenêtre sur toutes les lectures", () => {
+    const archive = creerArchive({
+      dateArchivage: '2027-03-01T12:00:00.000Z',
+      lectures: lecturesLe('2027-02-01T09:00:00.000Z', 3),
+    });
+
+    expect(
+      calculerAvancementBadge({
+        badge: SANS_FENETRE,
+        archives: [archive],
+        dateActivationBadges: DATE_ACTIVATION,
+        maintenant: new Date('2027-06-01T12:00:00Z'),
+      })
+    ).toEqual({ valeur: 3, seuil: 2 });
+  });
+
+  it("calcule l'avancement d'un badge de lectures sur une année civile", () => {
+    const archive = creerArchive({
+      dateArchivage: '2027-12-01T12:00:00.000Z',
+      lectures: [...lecturesLe('2026-12-20T09:00:00.000Z', 2), ...lecturesLe('2027-02-01T09:00:00.000Z', 3)],
+    });
+
+    expect(
+      calculerAvancementBadge({
+        badge: SUR_2027,
+        archives: [archive],
+        dateActivationBadges: DATE_ACTIVATION,
+        maintenant: new Date('2027-06-01T12:00:00Z'),
+      })
+    ).toEqual({ valeur: 3, seuil: 4 });
   });
 });

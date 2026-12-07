@@ -7,7 +7,11 @@ import { TableauStatistiques } from './TableauStatistiques';
 import { ListeHistorique } from './ListeHistorique';
 import { ModaleLivresLus } from './ModaleLivresLus';
 import { calculerStatistiques, type BingoArchive } from '../litto-bingo-archive';
-import { listerLivresLus, regrouperLivresParBingo } from '../litto-bingo-livres';
+import {
+  listerLivresLus,
+  listerLivresParDate,
+  regrouperLivresParBingo,
+} from '../litto-bingo-livres';
 import '../styles/PageHistorique.css';
 
 export interface PageHistoriqueProps {
@@ -20,8 +24,9 @@ export function PageHistorique({ archives, onRetour }: PageHistoriqueProps) {
   const [livresOuverts, setLivresOuverts] = useState(false);
   const statistiques = calculerStatistiques(archives);
 
-  // La liste n'est calculée que quand la modale est ouverte.
+  // Les listes ne sont calculées que quand la modale est ouverte.
   const livres = livresOuverts ? listerLivresLus(archives, i18n.locale) : [];
+  const livresParDate = livresOuverts ? listerLivresParDate(archives, i18n.locale) : [];
   const bingos = livresOuverts ? regrouperLivresParBingo(archives) : [];
 
   return (
@@ -43,6 +48,7 @@ export function PageHistorique({ archives, onRetour }: PageHistoriqueProps) {
       <ModaleLivresLus
         ouverte={livresOuverts}
         livres={livres}
+        livresParDate={livresParDate}
         bingos={bingos}
         onFermer={() => setLivresOuverts(false)}
       />
