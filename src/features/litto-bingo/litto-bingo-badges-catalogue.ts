@@ -1,12 +1,17 @@
 import type { DefinitionBadge, FenetreSaison } from './litto-bingo-badges';
+import { PERIODES_SAISONS, type Saison } from './litto-bingo-saisons';
 
 const PREMIERE_ANNEE_PIONNIER = 2027;
 const SEPT_JOURS_MS = 7 * 24 * 60 * 60 * 1000;
 
-const PRINTEMPS: FenetreSaison = { type: 'saison', debut: { mois: 3, jour: 20 }, fin: { mois: 6, jour: 20 } };
-const ETE: FenetreSaison = { type: 'saison', debut: { mois: 6, jour: 21 }, fin: { mois: 9, jour: 22 } };
-const AUTOMNE: FenetreSaison = { type: 'saison', debut: { mois: 9, jour: 23 }, fin: { mois: 12, jour: 20 } };
-const HIVER: FenetreSaison = { type: 'saison', debut: { mois: 12, jour: 21 }, fin: { mois: 3, jour: 19 } };
+function fenetreDe(saison: Saison): FenetreSaison {
+  return { type: 'saison', ...PERIODES_SAISONS[saison] };
+}
+
+const PRINTEMPS = fenetreDe('printemps');
+const ETE = fenetreDe('ete');
+const AUTOMNE = fenetreDe('automne');
+const HIVER = fenetreDe('hiver');
 
 function construireBadgesPermanents(genresDisponibles: string[]): DefinitionBadge[] {
   return [

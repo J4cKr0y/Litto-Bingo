@@ -1,6 +1,7 @@
 // litto-bingo-badges.ts
 
 import type { BingoArchive } from './litto-bingo-archive';
+import { anneeDeDebutDePeriode as cleOccurrence, estDansPeriodeAnnuelle } from './litto-bingo-saisons';
 
 export interface JourMois {
   mois: number; // 1 à 12
@@ -104,30 +105,11 @@ function archiveSatisfaitExploit(archive: BingoArchive, badge: DefinitionBadgeEx
   }
 }
 
-function cleJourMois(date: Date): number {
-  return (date.getUTCMonth() + 1) * 100 + date.getUTCDate();
-}
-
-function bornesFenetre(fenetre: FenetreSaison) {
-  const debut = fenetre.debut.mois * 100 + fenetre.debut.jour;
-  const fin = fenetre.fin.mois * 100 + fenetre.fin.jour;
-  return { debut, fin, chevaucheDeuxAnnees: debut > fin };
-}
-
-function estDansFenetreSaison(date: Date, fenetre: FenetreSaison): boolean {
-  const cle = cleJourMois(date);
-  const { debut, fin, chevaucheDeuxAnnees } = bornesFenetre(fenetre);
-
-  return chevaucheDeuxAnnees
-    ? cle >= debut || cle <= fin
-    : cle >= debut && cle <= fin;
-}
-
 function estDansFenetre(date: Date, fenetre: FenetreBadge): boolean {
   if (fenetre.type === 'anneeCivile') {
     return date.getUTCFullYear() === fenetre.annee;
   }
-  return estDansFenetreSaison(date, fenetre);
+  return estDansPeriodeAnnuelle(date, fenetre);
 }
 
 function archivesDansFenetre(
@@ -139,13 +121,6 @@ function archivesDansFenetre(
     return archives.filter((a) => estDansFenetre(new Date(a.dateArchivage), fenetre));
   }
   return archives;
-}
-
-function cleOccurrence(date: Date, fenetre: FenetreSaison): number {
-  const annee = date.getUTCFullYear();
-  const { fin, chevaucheDeuxAnnees } = bornesFenetre(fenetre);
-
-  return chevaucheDeuxAnnees && cleJourMois(date) <= fin ? annee - 1 : annee;
 }
 
 function grouperParOccurrence(
