@@ -14,7 +14,9 @@
     "src/features/litto-bingo/litto-bingo-badges-service.ts",
     "src/features/litto-bingo/litto-bingo-livres.ts",
     "src/features/litto-bingo/litto-bingo-livres.ts",
-    "src/features/litto-bingo/litto-bingo-archive.ts"
+    "src/features/litto-bingo/litto-bingo-archive.ts",
+    "src/features/litto-bingo/litto-bingo-archive.ts",
+    "src/features/litto-bingo/litto-bingo-saisons.ts"
   ],
   "coverageAnalysis": "perTest",
   "reporters": ["clear-text", "html"],

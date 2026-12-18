@@ -36,6 +36,7 @@ import { obtenirPresentationBadge } from '../litto-bingo-badges-presentation';
 import { exporterBadgeDansLeNavigateur } from '../litto-bingo-badges-exporter.navigateur';
 import { ExportBadgeEchoue } from '../litto-bingo-badges-exporter';
 import { obtenirCatalogueConsignes, genresDisponibles } from '../consignes-catalogue';
+import { ZoneSoutien } from './ZoneSoutien';
 import '../styles/PageBingo.css';
 
 export interface PageBingoProps {
@@ -372,6 +373,7 @@ export function PageBingo({
             <button onClick={demarrerNouveauBingo}>
               <Trans>Commencer un nouveau bingo</Trans>
             </button>
+			      <ZoneSoutien />
           </div>
         )}
 

@@ -12,6 +12,7 @@ import {
   listerLivresParDate,
   regrouperLivresParBingo,
 } from '../litto-bingo-livres';
+import { ZoneSoutien } from './ZoneSoutien';
 import '../styles/PageHistorique.css';
 
 export interface PageHistoriqueProps {
@@ -52,6 +53,7 @@ export function PageHistorique({ archives, onRetour }: PageHistoriqueProps) {
         bingos={bingos}
         onFermer={() => setLivresOuverts(false)}
       />
+      <ZoneSoutien />
     </main>
   );
 }
